@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { BottomSheet } from './components/BottomSheet';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { FilterBar } from './components/FilterBar';
 import { TaskForm } from './components/TaskForm';
 import { TaskList } from './components/TaskList';
@@ -13,6 +14,7 @@ export default function App() {
   const { tasks, addTask, updateTask, toggleTask, deleteTask } = useTasks();
   const [filters, setFilters] = useState<TaskFilters>(DEFAULT_FILTERS);
   const [editing, setEditing] = useState<Editing>(null);
+  const [deleting, setDeleting] = useState<Task | null>(null);
 
   const visible = useMemo(() => filterTasks(tasks, filters), [tasks, filters]);
   const tags = useMemo(() => collectTags(tasks), [tasks]);
@@ -24,10 +26,6 @@ export default function App() {
       work: active.filter((t) => t.category === 'work').length,
     } satisfies Record<Category | 'all', number>;
   }, [tasks]);
-
-  const handleDelete = (task: Task) => {
-    if (window.confirm(`「${task.title}」を削除しますか？`)) deleteTask(task.id);
-  };
 
   const emptyMessage =
     tasks.length === 0
@@ -47,7 +45,7 @@ export default function App() {
           tasks={visible}
           onToggle={toggleTask}
           onEdit={(task) => setEditing({ mode: 'edit', task })}
-          onDelete={handleDelete}
+          onDelete={setDeleting}
           onTagClick={(tag) => setFilters({ ...filters, tag })}
           emptyMessage={emptyMessage}
         />
@@ -71,6 +69,18 @@ export default function App() {
             }}
           />
         </BottomSheet>
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          message={`「${deleting.title}」を削除しますか？`}
+          confirmLabel="削除"
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => {
+            deleteTask(deleting.id);
+            setDeleting(null);
+          }}
+        />
       )}
     </div>
   );

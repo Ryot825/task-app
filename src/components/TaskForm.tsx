@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { CATEGORY_LABELS, PRIORITY_LABELS, type Category, type Priority, type Task, type TaskInput } from '../types';
 
 interface Props {
@@ -30,10 +30,20 @@ export function TaskForm({ initial, defaultCategory = 'private', knownTags, onSu
   const currentTags = parseTags(tagText);
   const suggestions = knownTags.filter((t) => !currentTags.includes(t));
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  // フォーム送信が禁止された環境（プレビューの sandbox）でも動くよう、送信はボタン/Enter で直接処理する
+  const submit = () => {
     if (!title.trim()) return;
     onSubmit({ title, memo, dueDate: dueDate || undefined, priority, category, tags: currentTags });
+  };
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    submit();
+  };
+  const submitOnEnter = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      submit();
+    }
   };
 
   return (
@@ -51,7 +61,7 @@ export function TaskForm({ initial, defaultCategory = 'private', knownTags, onSu
 
       <label className="field">
         <span>タイトル</span>
-        <input ref={titleRef} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="例: 牛乳を買う" required enterKeyHint="done" />
+        <input ref={titleRef} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="例: 牛乳を買う" required enterKeyHint="done" onKeyDown={submitOnEnter} />
       </label>
 
       <label className="field">
@@ -93,7 +103,7 @@ export function TaskForm({ initial, defaultCategory = 'private', knownTags, onSu
 
       <div className="form-actions">
         <button type="button" className="btn" onClick={onCancel}>キャンセル</button>
-        <button type="submit" className="btn primary" disabled={!title.trim()}>{initial ? '保存' : '追加'}</button>
+        <button type="button" className="btn primary" disabled={!title.trim()} onClick={submit}>{initial ? '保存' : '追加'}</button>
       </div>
     </form>
   );

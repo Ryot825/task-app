@@ -5,7 +5,11 @@ import App from './App';
 import { TaskProvider } from './store/TaskContext';
 import './index.css';
 
-registerSW({ immediate: true });
+try {
+  registerSW({ immediate: true });
+} catch {
+  // Service Worker が使えない環境（プレビュー等）では無視
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

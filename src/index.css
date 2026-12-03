@@ -173,6 +173,7 @@ input, select, textarea { font-size: 16px; }
 .filter-toggle { padding: 0 12px; flex-shrink: 0; }
 .btn.active { border-color: var(--primary); color: var(--primary); }
 .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 .btn:disabled { opacity: 0.5; }
 .link { border: 0; background: none; color: var(--primary); padding: 8px; cursor: pointer; }
 
@@ -323,6 +324,26 @@ input, select, textarea { font-size: 16px; }
 .tag-suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .form-actions .btn { flex: 1; justify-content: center; }
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: fade 0.15s ease-out;
+}
+.dialog {
+  width: 100%;
+  max-width: 340px;
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 20px 16px 16px;
+}
+.dialog p { margin: 0 0 16px; font-size: 16px; text-align: center; word-break: break-word; }
 
 @media (max-width: 380px) {
   .field-row, .filter-details { grid-template-columns: 1fr; }
