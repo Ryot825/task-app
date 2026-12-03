@@ -81,4 +81,27 @@ describe('App', () => {
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: '削除' }));
     expect(screen.queryByText('企画書作成')).not.toBeInTheDocument();
   });
+
+  it('shows due-date group headings only when sorted by due date', async () => {
+    const user = userEvent.setup();
+    const today = new Date();
+    const ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { id: '1', title: '今日の仕事', completed: false, priority: 'medium', category: 'work', tags: [], dueDate: ymd, createdAt: 'a', updatedAt: 'a' },
+        { id: '2', title: 'いつか', completed: false, priority: 'low', category: 'private', tags: [], createdAt: 'b', updatedAt: 'b' },
+      ]),
+    );
+    renderApp();
+
+    const todayGroup = screen.getByRole('region', { name: /今日/ });
+    expect(within(todayGroup).getByText('今日の仕事')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: /期限なし/ })).getByText('いつか')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '絞り込み' }));
+    await user.selectOptions(screen.getByLabelText('並び順'), '優先度順');
+    expect(screen.queryByRole('region', { name: /今日/ })).not.toBeInTheDocument();
+    expect(screen.getByText('今日の仕事')).toBeInTheDocument();
+  });
 });

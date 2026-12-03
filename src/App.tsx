@@ -7,6 +7,7 @@ import { TaskList } from './components/TaskList';
 import { useTasks } from './store/TaskContext';
 import type { Category, Task } from './types';
 import { DEFAULT_FILTERS, collectTags, filterTasks, type TaskFilters } from './utils/filterTasks';
+import { groupTasksByDue } from './utils/groupTasks';
 
 type Editing = { mode: 'add' } | { mode: 'edit'; task: Task } | null;
 
@@ -17,6 +18,11 @@ export default function App() {
   const [deleting, setDeleting] = useState<Task | null>(null);
 
   const visible = useMemo(() => filterTasks(tasks, filters), [tasks, filters]);
+  // 期限順のときだけ「期限切れ / 今日 / 明日 …」の見出しで分ける
+  const groups = useMemo(
+    () => (filters.sort === 'due' ? groupTasksByDue(visible) : undefined),
+    [visible, filters.sort],
+  );
   const tags = useMemo(() => collectTags(tasks), [tasks]);
   const counts = useMemo(() => {
     const active = tasks.filter((t) => !t.completed);
@@ -43,6 +49,7 @@ export default function App() {
       <main>
         <TaskList
           tasks={visible}
+          groups={groups}
           onToggle={toggleTask}
           onEdit={(task) => setEditing({ mode: 'edit', task })}
           onDelete={setDeleting}

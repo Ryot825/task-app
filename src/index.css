@@ -277,6 +277,22 @@ input, select, textarea { font-size: 16px; }
 .badge.prio-low { color: var(--low); }
 .badge.overdue { background: var(--danger-bg); color: var(--danger); font-weight: 600; }
 
+.task-groups { display: flex; flex-direction: column; gap: 16px; margin-top: 4px; }
+.group-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.group-overdue .group-heading { color: var(--danger); }
+.group-today .group-heading { color: var(--primary); }
+.group-overdue .group-heading .count { background: var(--danger-bg); color: var(--danger); }
+.group-today .group-heading .count { background: var(--work-bg); color: var(--primary); }
+.task-group .task-list { margin-top: 0; }
+
 .empty { text-align: center; color: var(--muted); padding: 48px 16px; }
 
 /* ---------- Bottom sheet & form ---------- */
